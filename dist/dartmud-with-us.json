@@ -1,0 +1,215 @@
+{
+  "version": 1,
+  "exportedAt": "2026-12-23T23:50:09.842Z",
+  "packages": [
+    {
+      "id": "cpkg-dartmud-with-us",
+      "name": "DartMUD With Us",
+      "description": "Official TypeScript + GMCP-first DartMUD companion package: live Skill Improves custom panel (with mini-console & quick actions), real-time `me` character state (Char.Base/Status/Vitals), player & pet improve tracking, incoming comm sound alerts, combat & vital warnings, #imps/#sc/#cast/#rc aliases, and Numpad walk.",
+      "enabled": true,
+      "profileId": null,
+      "gmcpHandlers": [
+        {
+          "id": "dmwu-gmcp-base",
+          "name": "Track Character Base (GMCP)",
+          "eventPattern": "Char.Base",
+          "enabled": true,
+          "script": "interface CharState extends Record<string, unknown> {\n  name?: string;\n}\nconst d = (gmcp?.data && typeof gmcp.data === 'object' ? gmcp.data : null) as CharState | null;\nif (!d) return;\nlet me: CharState = {};\ntry {\n  const parsed: unknown = JSON.parse(getVar('me') || '{}');\n  if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) me = parsed as CharState;\n} catch { me = {}; }\nObject.assign(me, d);\nsetVar('me', JSON.stringify(me));"
+        },
+        {
+          "id": "dmwu-gmcp-improve",
+          "name": "Track Skill Improve (GMCP)",
+          "eventPattern": "Char.Improve",
+          "enabled": true,
+          "script": "interface CharImproveData {\n  skill?: string;\n  who?: string;\n  is_pet?: number | boolean;\n}\ntype SkillCounts = Record<string, number>;\ntype PetSkillCounts = Record<string, SkillCounts>;\n\nconst d = (gmcp?.data && typeof gmcp.data === 'object' ? gmcp.data : null) as CharImproveData | null;\nif (!d) return;\nsetVar('_gmcp_improve_active', '1');\nconst skill: string = String(d.skill || 'unknown').trim().toLowerCase();\nconst isPet: boolean = Number(d.is_pet) === 1 || d.is_pet === true;\nlet counts: SkillCounts = {};\ntry { counts = JSON.parse(getVar('_imp_counts') || '{}') as SkillCounts; } catch {}\nlet petCounts: PetSkillCounts = {};\ntry { petCounts = JSON.parse(getVar('_imp_pet_counts') || '{}') as PetSkillCounts; } catch {}\nlet total: number = Number(getVar('imps')) || 0;\nlet petTotal: number = Number(getVar('pet_imps')) || 0;\nlet feedLine = '';\nlet feedColor = '#34d399';\nif (isPet) {\n  const pet: string = String(d.who || 'Pet').trim();\n  petTotal += 1;\n  setVar('pet_imps', String(petTotal));\n  if (!petCounts[pet] || typeof petCounts[pet] !== 'object') petCounts[pet] = {};\n  petCounts[pet][skill] = (petCounts[pet][skill] || 0) + 1;\n  setVar('_imp_pet_counts', JSON.stringify(petCounts));\n  playSound('ping');\n  feedLine = `[Pet #${petTotal}] ${pet} — ${skill} (${petCounts[pet][skill]})`;\n  feedColor = '#c084fc';\n  echo(`[Pet Imp #${petTotal}] ${pet} — ${skill}: ${petCounts[pet][skill]}`, '#c084fc');\n} else {\n  total += 1;\n  setVar('imps', String(total));\n  counts[skill] = (counts[skill] || 0) + 1;\n  setVar('_imp_counts', JSON.stringify(counts));\n  playSound('chime');\n  feedLine = `[#${total}] ${skill} (${counts[skill]})`;\n  echo(`[Imp #${total}] ${skill}: ${counts[skill]}`, '#34d399');\n}\nconst topItems = Object.entries(counts)\n  .sort((a, b) => b[1] - a[1])\n  .slice(0, 10)\n  .map(([k, v]) => ({ label: k, badge: String(v), tone: 'emerald' as const }));\nui.panel('dartmud-imps', {\n  title: 'Skill Improves',\n  icon: 'sparkles',\n  dock: 'right',\n  blocks: [\n    { type: 'stat', label: 'Player Improves', value: String(total), tone: 'emerald' },\n    { type: 'stat', label: 'Pet Improves', value: String(petTotal), tone: 'violet' },\n    { type: 'buttons', items: [{ label: 'Score', send: 'score', tone: 'sky' }, { label: 'Health', send: 'health', tone: 'emerald' }, { label: 'Reset', send: '#imps reset', tone: 'amber' }] },\n    { type: 'list', title: 'Top Skills', items: topItems, emptyText: 'No player improves yet.' },\n    { type: 'console', id: 'feed', title: 'Live Improve Feed', maxLines: 80 },\n  ],\n});\nui.append('dartmud-imps', 'feed', feedLine, feedColor);"
+        },
+        {
+          "id": "dmwu-gmcp-comm-alerts",
+          "name": "Comm Sound Alerts (GMCP)",
+          "eventPattern": "Comm.Channel.Text",
+          "enabled": true,
+          "script": "interface CommTextData {\n  channel?: string;\n  subtype?: string;\n  talker?: string;\n  text?: string;\n  msg?: string;\n}\nconst d = (gmcp?.data && typeof gmcp.data === 'object' ? gmcp.data : null) as CommTextData | null;\nif (!d) return;\nconst ch: string = String(d.channel || '').trim().toLowerCase();\nconst sub: string = String(d.subtype || '').trim().toLowerCase();\nconst talker: string = String(d.talker || '').trim().toLowerCase();\nconst rawText: string = String(d.text || d.msg || '');\nconst cleanText: string = rawText.replace(/\\x1B\\[[0-9;]*[a-zA-Z]/g, '').trim();\nlet me: Record<string, unknown> = {};\ntry {\n  const parsed: unknown = JSON.parse(getVar('me') || '{}');\n  if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) me = parsed as Record<string, unknown>;\n} catch { me = {}; }\nlet myName: string = typeof me.name === 'string' ? me.name.trim().toLowerCase() : '';\nif (!myName && typeof getGmcp === 'function') {\n  const base = getGmcp('Char.Base') as Record<string, unknown> | null;\n  if (base && typeof base === 'object') {\n    Object.assign(me, base);\n    setVar('me', JSON.stringify(me));\n    if (typeof base.name === 'string') myName = base.name.trim().toLowerCase();\n  }\n}\nif (!myName && typeof sendGmcp === 'function') {\n  const lastReq: number = Number(getVar('_gmcp_refresh_at')) || 0;\n  const now: number = Date.now();\n  if (now - lastReq > 30000) {\n    setVar('_gmcp_refresh_at', String(now));\n    sendGmcp('Core.Refresh');\n    sendGmcp('Char.Base');\n  }\n}\nif (sub === 'outgoing' || talker === 'you' || (myName && talker === myName) || /^you\\s+(?:tell|reply|send|whisper|ask)\\b/i.test(cleanText)) return;\nif (ch === 'tell' || ch === 'magic' || (ch === 'amulet' && sub === 'ping')) {\n  playSound('ping');\n}"
+        },
+        {
+          "id": "dmwu-gmcp-status",
+          "name": "Combat State Alert (GMCP)",
+          "eventPattern": "Char.Status",
+          "enabled": true,
+          "script": "interface CharStatusData extends Record<string, unknown> {\n  in_combat?: number | boolean;\n}\nconst d = (gmcp?.data && typeof gmcp.data === 'object' ? gmcp.data : null) as CharStatusData | null;\nif (!d) return;\nlet me: Record<string, unknown> = {};\ntry {\n  const parsed: unknown = JSON.parse(getVar('me') || '{}');\n  if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) me = parsed as Record<string, unknown>;\n} catch { me = {}; }\nif (!me.name && typeof getGmcp === 'function') {\n  const base = getGmcp('Char.Base') as Record<string, unknown> | null;\n  if (base && typeof base === 'object') Object.assign(me, base);\n}\nObject.assign(me, d);\nsetVar('me', JSON.stringify(me));\nif (d.in_combat === undefined) return;\nconst nowCombat: '1' | '0' = Number(d.in_combat) === 1 || d.in_combat === true ? '1' : '0';\nconst prevCombat: string = getVar('_in_combat') || '0';\nif (nowCombat !== prevCombat) {\n  setVar('_in_combat', nowCombat);\n  if (nowCombat === '1') {\n    playSound('sword');\n    echo('[Combat] Entered combat!', '#f87171');\n  } else {\n    echo('[Combat] Left combat.', '#94a3b8');\n  }\n}"
+        },
+        {
+          "id": "dmwu-gmcp-vitals",
+          "name": "Critical Vitals Alert (GMCP)",
+          "eventPattern": "Char.Vitals",
+          "enabled": true,
+          "script": "interface VitalRule {\n  field: 'hunger' | 'thirst' | 'encumbrance' | 'concentration';\n  varKey: string;\n  pattern: RegExp;\n  label: string;\n}\nconst d = (gmcp?.data && typeof gmcp.data === 'object' ? gmcp.data : null) as Record<string, unknown> | null;\nif (!d) return;\nlet me: Record<string, unknown> = {};\ntry {\n  const parsed: unknown = JSON.parse(getVar('me') || '{}');\n  if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) me = parsed as Record<string, unknown>;\n} catch { me = {}; }\nif (!me.name && typeof getGmcp === 'function') {\n  const base = getGmcp('Char.Base') as Record<string, unknown> | null;\n  if (base && typeof base === 'object') Object.assign(me, base);\n}\nObject.assign(me, d);\nsetVar('me', JSON.stringify(me));\nconst checks: VitalRule[] = [\n  { field: 'hunger', varKey: '_last_hunger', pattern: /starv|famish/i, label: 'Hunger' },\n  { field: 'thirst', varKey: '_last_thirst', pattern: /parch|dehydrat/i, label: 'Thirst' },\n  { field: 'encumbrance', varKey: '_last_enc', pattern: /overload|crush/i, label: 'Encumbrance' },\n  { field: 'concentration', varKey: '_last_conc', pattern: /drain|exhaust|daze|collapse/i, label: 'Concentration' },\n];\nfor (const rule of checks) {\n  const raw = d[rule.field];\n  if (typeof raw !== 'string') continue;\n  const val: string = raw.trim();\n  const prev: string = getVar(rule.varKey) || '';\n  if (val !== prev) {\n    setVar(rule.varKey, val);\n    if (rule.pattern.test(val)) {\n      playSound('alert');\n      echo(`[Vital Warning] ${rule.label}: ${val}`, '#fbbf24');\n    }\n  }\n}"
+        }
+      ],
+      "eventHandlers": [],
+      "triggers": [
+        {
+          "id": "dmwu-trg-imp-fallback",
+          "name": "Track Player Skill Improve (Live Fallback)",
+          "pattern": "^\\*\\s*You think your (.+?) skill has improved\\.\\s*\\*$",
+          "isRegex": true,
+          "enabled": true,
+          "highlight": "#10b981",
+          "script": "if (getVar('_gmcp_improve_active') === '1') return;\nconst skill = (matches[1] || 'unknown').trim().toLowerCase();\nconst total = (Number(getVar('imps')) || 0) + 1;\nconst petTotal = Number(getVar('pet_imps')) || 0;\nsetVar('imps', String(total));\nlet counts = {};\ntry { counts = JSON.parse(getVar('_imp_counts') || '{}'); } catch {}\ncounts[skill] = (counts[skill] || 0) + 1;\nsetVar('_imp_counts', JSON.stringify(counts));\nplaySound('chime');\necho(`[Imp #${total}] ${skill}: ${counts[skill]}`, '#34d399');\nconst topItems = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([k, v]) => ({ label: k, badge: String(v), tone: 'emerald' }));\nui.panel('dartmud-imps', {\n  title: 'Skill Improves',\n  icon: 'sparkles',\n  dock: 'right',\n  blocks: [\n    { type: 'stat', label: 'Player Improves', value: String(total), tone: 'emerald' },\n    { type: 'stat', label: 'Pet Improves', value: String(petTotal), tone: 'violet' },\n    { type: 'buttons', items: [{ label: 'Score', send: 'score', tone: 'sky' }, { label: 'Health', send: 'health', tone: 'emerald' }, { label: 'Reset', send: '#imps reset', tone: 'amber' }] },\n    { type: 'list', title: 'Top Skills', items: topItems, emptyText: 'No player improves yet.' },\n    { type: 'console', id: 'feed', title: 'Live Improve Feed', maxLines: 80 },\n  ],\n});\nui.append('dartmud-imps', 'feed', `[#${total}] ${skill} (${counts[skill]})`, '#34d399');"
+        },
+        {
+          "id": "dmwu-trg-pet-imp-fallback",
+          "name": "Track Pet Skill Improve (Live Fallback)",
+          "pattern": "^\\*\\s*You think that (.+?)'s? (.+?) skill has improved\\.\\s*\\*$",
+          "isRegex": true,
+          "enabled": true,
+          "highlight": "#c084fc",
+          "script": "if (getVar('_gmcp_improve_active') === '1') return;\nconst pet = (matches[1] || 'Pet').trim();\nconst skill = (matches[2] || 'unknown').trim().toLowerCase();\nconst total = Number(getVar('imps')) || 0;\nconst petTotal = (Number(getVar('pet_imps')) || 0) + 1;\nsetVar('pet_imps', String(petTotal));\nlet counts = {};\ntry { counts = JSON.parse(getVar('_imp_counts') || '{}'); } catch {}\nlet petCounts = {};\ntry { petCounts = JSON.parse(getVar('_imp_pet_counts') || '{}'); } catch {}\nif (!petCounts[pet] || typeof petCounts[pet] !== 'object') petCounts[pet] = {};\npetCounts[pet][skill] = (petCounts[pet][skill] || 0) + 1;\nsetVar('_imp_pet_counts', JSON.stringify(petCounts));\nplaySound('ping');\necho(`[Pet Imp #${petTotal}] ${pet} — ${skill}: ${petCounts[pet][skill]}`, '#c084fc');\nconst topItems = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([k, v]) => ({ label: k, badge: String(v), tone: 'emerald' }));\nui.panel('dartmud-imps', {\n  title: 'Skill Improves',\n  icon: 'sparkles',\n  dock: 'right',\n  blocks: [\n    { type: 'stat', label: 'Player Improves', value: String(total), tone: 'emerald' },\n    { type: 'stat', label: 'Pet Improves', value: String(petTotal), tone: 'violet' },\n    { type: 'buttons', items: [{ label: 'Score', send: 'score', tone: 'sky' }, { label: 'Health', send: 'health', tone: 'emerald' }, { label: 'Reset', send: '#imps reset', tone: 'amber' }] },\n    { type: 'list', title: 'Top Skills', items: topItems, emptyText: 'No player improves yet.' },\n    { type: 'console', id: 'feed', title: 'Live Improve Feed', maxLines: 80 },\n  ],\n});\nui.append('dartmud-imps', 'feed', `[Pet #${petTotal}] ${pet} — ${skill} (${petCounts[pet][skill]})`, '#c084fc');"
+        }
+      ],
+      "aliases": [
+        {
+          "id": "dmwu-als-imps",
+          "name": "Show Improves & Open Panel",
+          "pattern": "^#imps(?:\\s+panel)?$",
+          "isRegex": true,
+          "enabled": true,
+          "script": "const total = Number(getVar('imps')) || 0;\nlet counts = {};\ntry { counts = JSON.parse(getVar('_imp_counts') || '{}'); } catch {}\nconst entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);\nconst petTotal = Number(getVar('pet_imps')) || 0;\nlet petCounts = {};\ntry { petCounts = JSON.parse(getVar('_imp_pet_counts') || '{}'); } catch {}\nconst petNames = Object.keys(petCounts).sort();\nui.panel('dartmud-imps', {\n  title: 'Skill Improves',\n  icon: 'sparkles',\n  dock: 'right',\n  blocks: [\n    { type: 'stat', label: 'Player Improves', value: String(total), tone: 'emerald' },\n    { type: 'stat', label: 'Pet Improves', value: String(petTotal), tone: 'violet' },\n    { type: 'buttons', items: [{ label: 'Score', send: 'score', tone: 'sky' }, { label: 'Health', send: 'health', tone: 'emerald' }, { label: 'Reset', send: '#imps reset', tone: 'amber' }] },\n    { type: 'list', title: 'Top Skills', items: entries.slice(0, 10).map(([k, v]) => ({ label: k, badge: String(v), tone: 'emerald' })), emptyText: 'No player improves yet.' },\n    { type: 'console', id: 'feed', title: 'Live Improve Feed', maxLines: 80 },\n  ],\n});\nif (!entries.length && !petNames.length) {\n  echo('[Imps] No skill improvements recorded yet. (Skill Improves panel opened)', '#94a3b8');\n} else {\n  if (entries.length) {\n    echo(`[Imps] Player Total: ${total}`, '#34d399');\n    for (const [k, v] of entries) echo(`  - ${k}: ${v}`, '#e2e8f0');\n  }\n  if (petNames.length) {\n    echo(`[Imps] Pet Total: ${petTotal}`, '#c084fc');\n    for (const pet of petNames) {\n      const skills = Object.entries(petCounts[pet] || {}).sort((a, b) => b[1] - a[1]);\n      for (const [k, v] of skills) echo(`  - ${pet}: ${k} (${v})`, '#e9d5ff');\n    }\n  }\n}"
+        },
+        {
+          "id": "dmwu-als-imps-close",
+          "name": "Close Improves Panel",
+          "pattern": "^#imps close$",
+          "isRegex": true,
+          "enabled": true,
+          "script": "ui.close('dartmud-imps');\necho('[Imps] Closed Skill Improves panel.', '#94a3b8');"
+        },
+        {
+          "id": "dmwu-als-imps-top",
+          "name": "Top 10 Improves",
+          "pattern": "^#imps top$",
+          "isRegex": true,
+          "enabled": true,
+          "script": "let counts = {};\ntry { counts = JSON.parse(getVar('_imp_counts') || '{}'); } catch {}\nconst entries = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 10);\nif (!entries.length) {\n  echo('[Imps] No player skill improvements recorded yet.', '#94a3b8');\n} else {\n  echo('[Imps] Top 10 Skills:', '#34d399');\n  entries.forEach(([k, v], i) => echo(`  ${i + 1}. ${k}: ${v}`, '#e2e8f0'));\n}"
+        },
+        {
+          "id": "dmwu-als-imps-reset",
+          "name": "Reset Improves",
+          "pattern": "^#imps reset$",
+          "isRegex": true,
+          "enabled": true,
+          "script": "setVar('imps', '0');\nsetVar('pet_imps', '0');\nsetVar('_imp_counts', '{}');\nsetVar('_imp_pet_counts', '{}');\nui.panel('dartmud-imps', {\n  title: 'Skill Improves',\n  icon: 'sparkles',\n  dock: 'right',\n  blocks: [\n    { type: 'stat', label: 'Player Improves', value: '0', tone: 'emerald' },\n    { type: 'stat', label: 'Pet Improves', value: '0', tone: 'violet' },\n    { type: 'buttons', items: [{ label: 'Score', send: 'score', tone: 'sky' }, { label: 'Health', send: 'health', tone: 'emerald' }, { label: 'Reset', send: '#imps reset', tone: 'amber' }] },\n    { type: 'list', title: 'Top Skills', items: [], emptyText: 'No player improves yet.' },\n    { type: 'console', id: 'feed', title: 'Live Improve Feed', maxLines: 80 },\n  ],\n});\necho('[Imps] Player & pet improvement counters cleared.', '#f59e0b');"
+        },
+        {
+          "id": "dmwu-als-sc",
+          "name": "Quick Status",
+          "pattern": "^#sc$",
+          "isRegex": true,
+          "enabled": true,
+          "send": "score; health"
+        },
+        {
+          "id": "dmwu-als-eq",
+          "name": "Quick Equipment",
+          "pattern": "^#eq$",
+          "isRegex": true,
+          "enabled": true,
+          "send": "equipment"
+        },
+        {
+          "id": "dmwu-als-cast",
+          "name": "Cast & Remember Spell",
+          "pattern": "^#cast (.+)$",
+          "isRegex": true,
+          "enabled": true,
+          "script": "const spell = (matches[1] || '').trim();\nif (!spell) return;\nsetVar('_last_cast', spell);\nsend(`cast ${spell}`);"
+        },
+        {
+          "id": "dmwu-als-rc",
+          "name": "Repeat Last Cast",
+          "pattern": "^#rc$",
+          "isRegex": true,
+          "enabled": true,
+          "script": "const last = (getVar('_last_cast') || '').trim();\nif (!last) {\n  echo('[Cast] No previous spell saved — use #cast <spell> first.', '#94a3b8');\n  return;\n}\nsend(`cast ${last}`);"
+        }
+      ],
+      "timers": [],
+      "keybinds": [
+        {
+          "id": "dmwu-kb-n",
+          "name": "Walk North",
+          "combo": "Numpad8",
+          "enabled": true,
+          "send": "n"
+        },
+        {
+          "id": "dmwu-kb-s",
+          "name": "Walk South",
+          "combo": "Numpad2",
+          "enabled": true,
+          "send": "s"
+        },
+        {
+          "id": "dmwu-kb-e",
+          "name": "Walk East",
+          "combo": "Numpad6",
+          "enabled": true,
+          "send": "e"
+        },
+        {
+          "id": "dmwu-kb-w",
+          "name": "Walk West",
+          "combo": "Numpad4",
+          "enabled": true,
+          "send": "w"
+        },
+        {
+          "id": "dmwu-kb-nw",
+          "name": "Walk Northwest",
+          "combo": "Numpad7",
+          "enabled": true,
+          "send": "nw"
+        },
+        {
+          "id": "dmwu-kb-ne",
+          "name": "Walk Northeast",
+          "combo": "Numpad9",
+          "enabled": true,
+          "send": "ne"
+        },
+        {
+          "id": "dmwu-kb-sw",
+          "name": "Walk Southwest",
+          "combo": "Numpad1",
+          "enabled": true,
+          "send": "sw"
+        },
+        {
+          "id": "dmwu-kb-se",
+          "name": "Walk Southeast",
+          "combo": "Numpad3",
+          "enabled": true,
+          "send": "se"
+        },
+        {
+          "id": "dmwu-kb-look",
+          "name": "Look",
+          "combo": "Numpad5",
+          "enabled": true,
+          "send": "look"
+        }
+      ],
+      "requires": [],
+      "variables": {
+        "me": "{}",
+        "imps": "0",
+        "pet_imps": "0",
+        "_imp_counts": "{}",
+        "_imp_pet_counts": "{}"
+      },
+      "sourcePackageId": "cpkg-dartmud-with-us",
+      "sourceVersion": "1.3.0",
+      "createdAt": 1798069809842,
+      "updatedAt": 1798069809842
+    }
+  ]
+}

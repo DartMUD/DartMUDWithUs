@@ -1,0 +1,211 @@
+{
+  "id": "cpkg-dartmud-with-us",
+  "name": "DartMUD With Us",
+  "authorName": "MUD With Us",
+  "mudSlug": "dartmud",
+  "version": "1.3.0",
+  "official": true,
+  "description": "Official TypeScript + GMCP-first DartMUD companion package: live Skill Improves custom panel (with mini-console & quick actions), real-time `me` character state (Char.Base/Status/Vitals), player & pet improve tracking, incoming comm sound alerts, combat & vital warnings, #imps/#sc/#cast/#rc aliases, and Numpad walk.",
+  "enabled": true,
+  "profileId": null,
+  "sourcePackageId": "cpkg-dartmud-with-us",
+  "sourceVersion": "1.3.0",
+  "gmcpHandlers": [
+    {
+      "id": "dmwu-gmcp-base",
+      "name": "Track Character Base (GMCP)",
+      "eventPattern": "Char.Base",
+      "enabled": true,
+      "scriptFile": "src/gmcp/track-character-base-gmcp.ts"
+    },
+    {
+      "id": "dmwu-gmcp-improve",
+      "name": "Track Skill Improve (GMCP)",
+      "eventPattern": "Char.Improve",
+      "enabled": true,
+      "scriptFile": "src/gmcp/track-skill-improve-gmcp.ts"
+    },
+    {
+      "id": "dmwu-gmcp-comm-alerts",
+      "name": "Comm Sound Alerts (GMCP)",
+      "eventPattern": "Comm.Channel.Text",
+      "enabled": true,
+      "scriptFile": "src/gmcp/comm-sound-alerts-gmcp.ts"
+    },
+    {
+      "id": "dmwu-gmcp-status",
+      "name": "Combat State Alert (GMCP)",
+      "eventPattern": "Char.Status",
+      "enabled": true,
+      "scriptFile": "src/gmcp/combat-state-alert-gmcp.ts"
+    },
+    {
+      "id": "dmwu-gmcp-vitals",
+      "name": "Critical Vitals Alert (GMCP)",
+      "eventPattern": "Char.Vitals",
+      "enabled": true,
+      "scriptFile": "src/gmcp/critical-vitals-alert-gmcp.ts"
+    }
+  ],
+  "eventHandlers": [],
+  "triggers": [
+    {
+      "id": "dmwu-trg-imp-fallback",
+      "name": "Track Player Skill Improve (Live Fallback)",
+      "pattern": "^\\*\\s*You think your (.+?) skill has improved\\.\\s*\\*$",
+      "isRegex": true,
+      "enabled": true,
+      "highlight": "#10b981",
+      "scriptFile": "src/triggers/track-player-skill-improve-live-fallback.ts"
+    },
+    {
+      "id": "dmwu-trg-pet-imp-fallback",
+      "name": "Track Pet Skill Improve (Live Fallback)",
+      "pattern": "^\\*\\s*You think that (.+?)'s? (.+?) skill has improved\\.\\s*\\*$",
+      "isRegex": true,
+      "enabled": true,
+      "highlight": "#c084fc",
+      "scriptFile": "src/triggers/track-pet-skill-improve-live-fallback.ts"
+    }
+  ],
+  "aliases": [
+    {
+      "id": "dmwu-als-imps",
+      "name": "Show Improves & Open Panel",
+      "pattern": "^#imps(?:\\s+panel)?$",
+      "isRegex": true,
+      "enabled": true,
+      "scriptFile": "src/aliases/show-improves-open-panel.ts"
+    },
+    {
+      "id": "dmwu-als-imps-close",
+      "name": "Close Improves Panel",
+      "pattern": "^#imps close$",
+      "isRegex": true,
+      "enabled": true,
+      "scriptFile": "src/aliases/close-improves-panel.ts"
+    },
+    {
+      "id": "dmwu-als-imps-top",
+      "name": "Top 10 Improves",
+      "pattern": "^#imps top$",
+      "isRegex": true,
+      "enabled": true,
+      "scriptFile": "src/aliases/top-10-improves.ts"
+    },
+    {
+      "id": "dmwu-als-imps-reset",
+      "name": "Reset Improves",
+      "pattern": "^#imps reset$",
+      "isRegex": true,
+      "enabled": true,
+      "scriptFile": "src/aliases/reset-improves.ts"
+    },
+    {
+      "id": "dmwu-als-sc",
+      "name": "Quick Status",
+      "pattern": "^#sc$",
+      "isRegex": true,
+      "enabled": true,
+      "send": "score; health"
+    },
+    {
+      "id": "dmwu-als-eq",
+      "name": "Quick Equipment",
+      "pattern": "^#eq$",
+      "isRegex": true,
+      "enabled": true,
+      "send": "equipment"
+    },
+    {
+      "id": "dmwu-als-cast",
+      "name": "Cast & Remember Spell",
+      "pattern": "^#cast (.+)$",
+      "isRegex": true,
+      "enabled": true,
+      "scriptFile": "src/aliases/cast-remember-spell.ts"
+    },
+    {
+      "id": "dmwu-als-rc",
+      "name": "Repeat Last Cast",
+      "pattern": "^#rc$",
+      "isRegex": true,
+      "enabled": true,
+      "scriptFile": "src/aliases/repeat-last-cast.ts"
+    }
+  ],
+  "timers": [],
+  "keybinds": [
+    {
+      "id": "dmwu-kb-n",
+      "name": "Walk North",
+      "combo": "Numpad8",
+      "enabled": true,
+      "send": "n"
+    },
+    {
+      "id": "dmwu-kb-s",
+      "name": "Walk South",
+      "combo": "Numpad2",
+      "enabled": true,
+      "send": "s"
+    },
+    {
+      "id": "dmwu-kb-e",
+      "name": "Walk East",
+      "combo": "Numpad6",
+      "enabled": true,
+      "send": "e"
+    },
+    {
+      "id": "dmwu-kb-w",
+      "name": "Walk West",
+      "combo": "Numpad4",
+      "enabled": true,
+      "send": "w"
+    },
+    {
+      "id": "dmwu-kb-nw",
+      "name": "Walk Northwest",
+      "combo": "Numpad7",
+      "enabled": true,
+      "send": "nw"
+    },
+    {
+      "id": "dmwu-kb-ne",
+      "name": "Walk Northeast",
+      "combo": "Numpad9",
+      "enabled": true,
+      "send": "ne"
+    },
+    {
+      "id": "dmwu-kb-sw",
+      "name": "Walk Southwest",
+      "combo": "Numpad1",
+      "enabled": true,
+      "send": "sw"
+    },
+    {
+      "id": "dmwu-kb-se",
+      "name": "Walk Southeast",
+      "combo": "Numpad3",
+      "enabled": true,
+      "send": "se"
+    },
+    {
+      "id": "dmwu-kb-look",
+      "name": "Look",
+      "combo": "Numpad5",
+      "enabled": true,
+      "send": "look"
+    }
+  ],
+  "requires": [],
+  "variables": {
+    "me": "{}",
+    "imps": "0",
+    "pet_imps": "0",
+    "_imp_counts": "{}",
+    "_imp_pet_counts": "{}"
+  }
+}
