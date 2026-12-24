@@ -57,12 +57,13 @@ type UiBlock =
 	| { type: 'gauge'; label: string; value: number; max: number; unit?: string; tone?: UiTone }
 	| { type: 'buttons'; items: Array<{ label: string; send: string; tone?: UiTone; icon?: string }> }
 	| { type: 'list'; title?: string; items: Array<{ label: string; detail?: string; badge?: string; tone?: UiTone; send?: string }>; emptyText?: string }
-	| { type: 'console'; id: string; title?: string; maxLines?: number };
+	| { type: 'console'; id: string; title?: string; maxLines?: number }
+	| { type: 'row'; columns?: number; gap?: 'sm' | 'md'; items: UiBlock[] };
 
 /** Declarative mobile-first custom panels and mini-consoles. */
 declare const ui: {
-	/** Create or update a custom panel (docks to left/right/bottom on desktop, slide-over drawer or bottom strip on mobile). */
-	panel(id: string, config: { title: string; icon?: string; dock?: 'right' | 'left' | 'bottom'; blocks: UiBlock[] }): void;
+	/** Create or update a custom panel (docks to top/left/right/bottom/drawer, or into a player's custom workspace pane; set scope: 'global' to span all sessions). */
+	panel(id: string, config: { title: string; icon?: string; dock?: 'top' | 'right' | 'left' | 'bottom' | 'drawer'; scope?: 'session' | 'global'; blocks: UiBlock[] }): void;
 	/** Append a colorized line to a mini-console inside a custom panel. */
 	append(panelId: string, consoleIdOrText: string, textOrColor?: string, color?: string): void;
 	/** Close and dismiss a custom panel. */
