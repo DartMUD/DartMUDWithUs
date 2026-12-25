@@ -339,5 +339,8 @@
     "_dm_chan": "{}",
     "_dm_auto_blocked": "0",
     "_dm_block_bypass": "[\"^ooc\\\\b\",\"^who\\\\b\",\"^score\\\\b\",\"^sc\\\\b\",\"^health\\\\b\",\"^time\\\\b\",\"^date\\\\b\",\"^help\\\\b\",\"^show\\\\b\",\"^skills\\\\b\",\"^finger\\\\b\",\"^idle\\\\b\"]"
+  },
+  "variableFiles": {
+    "_inline_highlight_groups": "src/highlight-groups.json"
   }
 }

@@ -7,6 +7,7 @@ All notable changes to **DartMUD With Us** (`cpkg-dartmud-with-us`) are document
 ### Initial Public Release (100% GMCP · Zero Output Regex Triggers)
 - **Dual-Console Top HUD (`/hud`):** Full-width floating `Chat` + `Recent Imps` (100-line scrollback) with live timestamps, rank-up highlights, and a corner session `Reset` button.
 - **Floating Ghost Paperdoll (`/body`):** Live GMCP `Char.Body` limb health and wound visualization.
+- **Default Inline Highlight Groups (`_inline_highlight_groups`):** Preconfigured right-click highlight groups for Allies, Enemies, DartMUD castles (Blackhold, Dismal Keep, Dawn's Glory, Silverwood Reach), and guilds (Healers Guild, Rangers of Eris, Mages Guild) — player customizations are preserved in User Variables and reversible via Reset Defaults.
 - **Self-Healing Skill Counters (`Char.Skills.List` + `Char.Improve`):** Two-way clamping against canonical DartMUD rank brackets (`Unskilled` → `Mythic`), `[Skill Sync]` delta notices (`known` vs `assumed`), pet improve tracking, and summed per-character `overall` vs `session` totals.
 - **Interrupt-Safe Command Queue (`/block`, `/unblock`, `/queue`):** Built on MUD With Us's native `queue.*` API with a customizable non-interrupting allowlist (`ooc`, `who`, `score`, `sc`, `health`, `time`, `date`, `help`, `show`, `skills`, `finger`, `idle`), `/block strict`, and GMCP `Char.Status` auto-block/combat-unblock hooks.
 - **DartMUDlet QoL Suite:**

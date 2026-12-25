@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "exportedAt": "2026-12-25T19:50:57.860Z",
+  "exportedAt": "2026-12-25T20:39:37.133Z",
   "packages": [
     {
       "id": "cpkg-dartmud-with-us",
@@ -336,12 +336,13 @@
         "_dm_delay_q": "[]",
         "_dm_chan": "{}",
         "_dm_auto_blocked": "0",
-        "_dm_block_bypass": "[\"^ooc\\\\b\",\"^who\\\\b\",\"^score\\\\b\",\"^sc\\\\b\",\"^health\\\\b\",\"^time\\\\b\",\"^date\\\\b\",\"^help\\\\b\",\"^show\\\\b\",\"^skills\\\\b\",\"^finger\\\\b\",\"^idle\\\\b\"]"
+        "_dm_block_bypass": "[\"^ooc\\\\b\",\"^who\\\\b\",\"^score\\\\b\",\"^sc\\\\b\",\"^health\\\\b\",\"^time\\\\b\",\"^date\\\\b\",\"^help\\\\b\",\"^show\\\\b\",\"^skills\\\\b\",\"^finger\\\\b\",\"^idle\\\\b\"]",
+        "_inline_highlight_groups": "[{\"id\":\"allies\",\"name\":\"Allies\",\"color\":\"#4ade80\",\"bold\":true},{\"id\":\"enemies\",\"name\":\"Enemies\",\"color\":\"#ef4444\",\"bold\":true},{\"id\":\"blackhold\",\"name\":\"Blackhold\",\"color\":\"#fb7185\",\"bold\":true},{\"id\":\"dismal-keep\",\"name\":\"Dismal Keep\",\"color\":\"#a78bfa\",\"bold\":true},{\"id\":\"dawns-glory\",\"name\":\"Dawn's Glory\",\"color\":\"#f59e0b\",\"bold\":true},{\"id\":\"silverwood-reach\",\"name\":\"Silverwood Reach\",\"color\":\"#34d399\",\"bold\":true},{\"id\":\"healers-guild\",\"name\":\"Healers Guild\",\"color\":\"#22d3ee\",\"bold\":true},{\"id\":\"rangers-of-eris\",\"name\":\"Rangers of Eris\",\"color\":\"#a3e635\",\"bold\":true},{\"id\":\"mages-guild\",\"name\":\"Mages Guild\",\"color\":\"#38bdf8\",\"bold\":true}]"
       },
       "sourcePackageId": "cpkg-dartmud-with-us",
       "sourceVersion": "1.0.0",
-      "createdAt": 1798228257860,
-      "updatedAt": 1798228257860
+      "createdAt": 1798231177133,
+      "updatedAt": 1798231177133
     }
   ]
 }

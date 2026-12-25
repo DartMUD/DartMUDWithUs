@@ -1,0 +1,11 @@
+[
+  { "id": "allies", "name": "Allies", "color": "#4ade80", "bold": true },
+  { "id": "enemies", "name": "Enemies", "color": "#ef4444", "bold": true },
+  { "id": "blackhold", "name": "Blackhold", "color": "#fb7185", "bold": true },
+  { "id": "dismal-keep", "name": "Dismal Keep", "color": "#a78bfa", "bold": true },
+  { "id": "dawns-glory", "name": "Dawn's Glory", "color": "#f59e0b", "bold": true },
+  { "id": "silverwood-reach", "name": "Silverwood Reach", "color": "#34d399", "bold": true },
+  { "id": "healers-guild", "name": "Healers Guild", "color": "#22d3ee", "bold": true },
+  { "id": "rangers-of-eris", "name": "Rangers of Eris", "color": "#a3e635", "bold": true },
+  { "id": "mages-guild", "name": "Mages Guild", "color": "#38bdf8", "bold": true }
+]

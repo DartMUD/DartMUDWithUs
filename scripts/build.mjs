@@ -30,6 +30,20 @@ function hydrateItems(items = [], sectionName) {
   });
 }
 
+function hydrateVariables(variables = {}, variableFiles = {}) {
+  const merged = { ...variables };
+  for (const [key, relPath] of Object.entries(variableFiles)) {
+    const fullPath = path.join(rootDir, relPath);
+    if (!fs.existsSync(fullPath)) {
+      throw new Error(`Missing variableFile for "${key}": ${relPath}`);
+    }
+    const raw = fs.readFileSync(fullPath, 'utf8');
+    const parsed = JSON.parse(raw);
+    merged[key] = JSON.stringify(parsed);
+  }
+  return merged;
+}
+
 const now = Date.now();
 const builtPackage = {
   id: manifest.id,
@@ -44,7 +58,7 @@ const builtPackage = {
   timers: hydrateItems(manifest.timers, 'timers'),
   keybinds: hydrateItems(manifest.keybinds, 'keybinds'),
   requires: manifest.requires ?? [],
-  variables: manifest.variables ?? {},
+  variables: hydrateVariables(manifest.variables, manifest.variableFiles),
   sourcePackageId: manifest.sourcePackageId ?? manifest.id,
   sourceVersion: manifest.version,
   createdAt: now,
