@@ -1,7 +1,7 @@
 {
   "id": "cpkg-dartmud-with-us",
   "name": "DartMUD With Us",
-  "authorName": "MUD With Us",
+  "authorName": "DartMUD",
   "mudSlug": "dartmud",
   "version": "1.0.0",
   "official": true,

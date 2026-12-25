@@ -38,8 +38,11 @@ const releaseNotes = rawNotes ? rawNotes.slice(0, 2000) : undefined;
 const rawUrl = (process.env.CHANGELOG_URL || '').trim();
 const changelogUrl = rawUrl && /^https:\/\//i.test(rawUrl) ? rawUrl.slice(0, 500) : undefined;
 
+const authorName = String(manifest.authorName || '').trim().slice(0, 80);
+
 const payload = {
   name: pkg.name || manifest.name,
+  ...(authorName ? { authorName } : {}),
   description: String(pkg.description || manifest.description || '').trim().slice(0, 500),
   version,
   mudSlug: manifest.mudSlug || null,
