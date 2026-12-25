@@ -79,7 +79,7 @@ To test locally in MWU, open **Packages → Import JSON** in `/play` and select 
 
 ### Automated Publishing via Git Tags
 
-Pushing a version tag (`git tag v1.5.2 && git push github main --tags`) runs [`.github/workflows/publish-mwu.yml`](.github/workflows/publish-mwu.yml) in the **`MUD With Us Community Packages`** GitHub Environment with zero clicks and zero copy-pasting:
+Pushing a version tag (`git tag v1.0.1 && git push github main --tags`) runs [`.github/workflows/publish-mwu.yml`](.github/workflows/publish-mwu.yml) in the **`MUD With Us Community Packages`** GitHub Environment with zero clicks and zero copy-pasting:
 
 1. Runs `npm run build && npm run verify`.
 2. Extracts the matching `## [<version>]` section from `CHANGELOG.md` via `scripts/extract-changelog.mjs`.

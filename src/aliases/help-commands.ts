@@ -10,7 +10,7 @@ if (topic === 'cast' || topic === 'chan') {
   return;
 }
 
-echo('=== DartMUD With Us (v1.5.0 · 100% GMCP) ===', '#38bdf8');
+echo('=== DartMUD With Us (v1.0.0 · 100% GMCP) ===', '#38bdf8');
 echo('  /hud [float|top|right|left|bottom|drawer|close]  Toggle 2-col top HUD', '#e2e8f0');
 echo('  /body [float|top|...|close|bear|auto]            Toggle Char.Body paperdoll', '#e2e8f0');
 echo('  /skills [refresh|filter]                         List or refresh GMCP skills', '#e2e8f0');

@@ -3,13 +3,13 @@
   "name": "DartMUD With Us",
   "authorName": "MUD With Us",
   "mudSlug": "dartmud",
-  "version": "1.5.1",
+  "version": "1.0.0",
   "official": true,
   "description": "Official TypeScript + 100% GMCP DartMUD companion package: 2-column DartMUD top HUD (timestamped Chat + Recent Imps with corner reset), floating ghost Char.Body paperdoll, self-healing skill counters (two-way clamp + known/assumed sync), /block|/unblock|/queue with non-interrupting allowlist, /info, /levels, /update, /announce, /chan, /cast !, /date, /who, /help, #N/#W delay-repeat helpers, and Numpad walk.",
   "enabled": true,
   "profileId": null,
   "sourcePackageId": "cpkg-dartmud-with-us",
-  "sourceVersion": "1.5.1",
+  "sourceVersion": "1.0.0",
   "gmcpHandlers": [
     {
       "id": "dmwu-gmcp-base",
