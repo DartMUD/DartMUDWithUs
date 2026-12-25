@@ -29,5 +29,6 @@ Official TypeScript + **100% GMCP** DartMUD companion package for [MUD With Us](
    ```bash
    npm run build && npm run verify
    ```
-3. In MUD With Us (`/play`), open **Packages → Import JSON** and select `dist/dartmud-with-us.json`.
-4. Run `/hud` for the dual-console top HUD, `/body` for the floating paperdoll, and `/help` for the full command list.
+3. In MUD With Us (`/play`), open **Packages → Import JSON** and select `dist/dartmud-with-us.json` for local testing.
+4. To publish a new official release to all MWU subscribers automatically, publish a GitHub Release on `DartMUD/DartMUDWithUs` (or run **Actions → Publish to MUD With Us** manually). The workflow [`.github/workflows/publish-mwu.yml`](.github/workflows/publish-mwu.yml) builds the unwrapped Community Package payload (`scripts/publish-payload.mjs`), injects the release notes and changelog URL, and `PUT`s it to `$MWU_PUBLISH_URL` using the `MUD With Us Community Packages` GitHub Environment.
+5. Run `/hud` for the dual-console top HUD, `/body` for the floating paperdoll, and `/help` for the full command list.

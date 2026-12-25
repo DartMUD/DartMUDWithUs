@@ -1,0 +1,69 @@
+name: Publish to MUD With Us
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version override (defaults to manifest.json version)'
+        required: false
+        type: string
+      release_notes:
+        description: 'Optional release notes shown in MWU update toast/modal (max 2000 chars)'
+        required: false
+        type: string
+      changelog_url:
+        description: 'Optional https:// changelog URL'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Build & Publish Package to MWU
+    runs-on: ubuntu-latest
+    environment: MUD With Us Community Packages
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build & verify package bundle
+        run: |
+          npm run build
+          npm run verify
+
+      - name: Prepare MWU publish payload
+        env:
+          RELEASE_TAG: ${{ github.event_name == 'release' && github.event.release.tag_name || inputs.version }}
+          RELEASE_NOTES: ${{ github.event_name == 'release' && github.event.release.body || inputs.release_notes }}
+          CHANGELOG_URL: ${{ github.event_name == 'release' && github.event.release.html_url || inputs.changelog_url }}
+        run: node scripts/publish-payload.mjs
+
+      - name: Publish to MUD With Us Community Packages
+        env:
+          MWU_PUBLISH_URL: ${{ vars.MWU_PUBLISH_URL }}
+          MWU_PUBLISH_TOKEN: ${{ secrets.MWU_PUBLISH_TOKEN }}
+        run: |
+          if [ -z "$MWU_PUBLISH_URL" ]; then
+            echo "::error::Missing vars.MWU_PUBLISH_URL in environment 'MUD With Us Community Packages'."
+            exit 1
+          fi
+          if [ -z "$MWU_PUBLISH_TOKEN" ]; then
+            echo "::error::Missing secrets.MWU_PUBLISH_TOKEN in environment 'MUD With Us Community Packages'."
+            exit 1
+          fi
+          curl -fsSL -X PUT "$MWU_PUBLISH_URL" \
+            -H "Authorization: Bearer $MWU_PUBLISH_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data-binary @dist/mwu-publish-payload.json
+          echo ""
+          echo "[OK] Published DartMUD With Us to MUD With Us."

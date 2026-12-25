@@ -6,6 +6,7 @@
   "description": "Official TypeScript + GMCP-first DartMUD companion package for MUD With Us.",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "verify": "node scripts/build.mjs --verify"
+    "verify": "node scripts/build.mjs --verify",
+    "build:publish": "node scripts/build.mjs && node scripts/publish-payload.mjs"
   }
 }
