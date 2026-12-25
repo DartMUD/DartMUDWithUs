@@ -3,13 +3,13 @@
   "name": "DartMUD With Us",
   "authorName": "MUD With Us",
   "mudSlug": "dartmud",
-  "version": "1.3.0",
+  "version": "1.5.1",
   "official": true,
-  "description": "Official TypeScript + GMCP-first DartMUD companion package: live Skill Improves custom panel (with mini-console & quick actions), real-time `me` character state (Char.Base/Status/Vitals), player & pet improve tracking, incoming comm sound alerts, combat & vital warnings, #imps/#sc/#cast/#rc aliases, and Numpad walk.",
+  "description": "Official TypeScript + 100% GMCP DartMUD companion package: 2-column DartMUD top HUD (timestamped Chat + Recent Imps with corner reset), floating ghost Char.Body paperdoll, self-healing skill counters (two-way clamp + known/assumed sync), /block|/unblock|/queue with non-interrupting allowlist, /info, /levels, /update, /announce, /chan, /cast !, /date, /who, /help, #N/#W delay-repeat helpers, and Numpad walk.",
   "enabled": true,
   "profileId": null,
   "sourcePackageId": "cpkg-dartmud-with-us",
-  "sourceVersion": "1.3.0",
+  "sourceVersion": "1.5.1",
   "gmcpHandlers": [
     {
       "id": "dmwu-gmcp-base",
@@ -17,6 +17,20 @@
       "eventPattern": "Char.Base",
       "enabled": true,
       "scriptFile": "src/gmcp/track-character-base-gmcp.ts"
+    },
+    {
+      "id": "dmwu-gmcp-skills-list",
+      "name": "Track Skills List (GMCP)",
+      "eventPattern": "Char.Skills.List",
+      "enabled": true,
+      "scriptFile": "src/gmcp/track-skills-list-gmcp.ts"
+    },
+    {
+      "id": "dmwu-gmcp-body",
+      "name": "Track Body Paperdoll (GMCP)",
+      "eventPattern": "Char.Body",
+      "enabled": true,
+      "scriptFile": "src/gmcp/track-body-gmcp.ts"
     },
     {
       "id": "dmwu-gmcp-improve",
@@ -27,7 +41,7 @@
     },
     {
       "id": "dmwu-gmcp-comm-alerts",
-      "name": "Comm Sound Alerts (GMCP)",
+      "name": "Comm Chat HUD & Sound Alerts (GMCP)",
       "eventPattern": "Comm.Channel.Text",
       "enabled": true,
       "scriptFile": "src/gmcp/comm-sound-alerts-gmcp.ts"
@@ -48,31 +62,36 @@
     }
   ],
   "eventHandlers": [],
-  "triggers": [
+  "triggers": [],
+  "aliases": [
     {
-      "id": "dmwu-trg-imp-fallback",
-      "name": "Track Player Skill Improve (Live Fallback)",
-      "pattern": "^\\*\\s*You think your (.+?) skill has improved\\.\\s*\\*$",
+      "id": "dmwu-als-hud",
+      "name": "DartMUD Top HUD",
+      "pattern": "^[#/]hud(?:\\s+(top|right|left|bottom|drawer|float|close))?$",
       "isRegex": true,
       "enabled": true,
-      "highlight": "#10b981",
-      "scriptFile": "src/triggers/track-player-skill-improve-live-fallback.ts"
+      "scriptFile": "src/aliases/hud-panel.ts"
     },
     {
-      "id": "dmwu-trg-pet-imp-fallback",
-      "name": "Track Pet Skill Improve (Live Fallback)",
-      "pattern": "^\\*\\s*You think that (.+?)'s? (.+?) skill has improved\\.\\s*\\*$",
+      "id": "dmwu-als-body",
+      "name": "Floating Body Paperdoll",
+      "pattern": "^[#/](?:body(?:\\s+(float|top|right|left|bottom|drawer|close|bear|auto))?|bear)$",
       "isRegex": true,
       "enabled": true,
-      "highlight": "#c084fc",
-      "scriptFile": "src/triggers/track-pet-skill-improve-live-fallback.ts"
-    }
-  ],
-  "aliases": [
+      "scriptFile": "src/aliases/body-panel.ts"
+    },
+    {
+      "id": "dmwu-als-skills",
+      "name": "List or Refresh Skills",
+      "pattern": "^[#/]skills(?:\\s+(.+))?$",
+      "isRegex": true,
+      "enabled": true,
+      "scriptFile": "src/aliases/skills-query.ts"
+    },
     {
       "id": "dmwu-als-imps",
       "name": "Show Improves & Open Panel",
-      "pattern": "^#imps(?:\\s+panel)?$",
+      "pattern": "^[#/]imps(?:\\s+panel)?$",
       "isRegex": true,
       "enabled": true,
       "scriptFile": "src/aliases/show-improves-open-panel.ts"
@@ -80,7 +99,7 @@
     {
       "id": "dmwu-als-imps-close",
       "name": "Close Improves Panel",
-      "pattern": "^#imps close$",
+      "pattern": "^[#/]imps close$",
       "isRegex": true,
       "enabled": true,
       "scriptFile": "src/aliases/close-improves-panel.ts"
@@ -88,15 +107,15 @@
     {
       "id": "dmwu-als-imps-top",
       "name": "Top 10 Improves",
-      "pattern": "^#imps top$",
+      "pattern": "^[#/]imps top$",
       "isRegex": true,
       "enabled": true,
       "scriptFile": "src/aliases/top-10-improves.ts"
     },
     {
       "id": "dmwu-als-imps-reset",
-      "name": "Reset Improves",
-      "pattern": "^#imps reset$",
+      "name": "Reset Session Improves",
+      "pattern": "^[#/]imps reset(?:\\s+(all))?$",
       "isRegex": true,
       "enabled": true,
       "scriptFile": "src/aliases/reset-improves.ts"
@@ -132,9 +151,111 @@
       "isRegex": true,
       "enabled": true,
       "scriptFile": "src/aliases/repeat-last-cast.ts"
+    },
+    {
+      "id": "dmwu-als-info-levels",
+      "name": "Skill Info & Levels Chart",
+      "pattern": "^[#/](info|levels)(?:\\s+(.+))?$",
+      "isRegex": true,
+      "enabled": true,
+      "scriptFile": "src/aliases/skill-info.ts"
+    },
+    {
+      "id": "dmwu-als-update-skill",
+      "name": "Manual Skill Count Update",
+      "pattern": "^[#/]update(?:\\s+(.+))?$",
+      "isRegex": true,
+      "enabled": true,
+      "scriptFile": "src/aliases/update-skill.ts"
+    },
+    {
+      "id": "dmwu-als-announce",
+      "name": "Configure Improve Announcements",
+      "pattern": "^[#/]announce(?:\\s+(.+))?$",
+      "isRegex": true,
+      "enabled": true,
+      "scriptFile": "src/aliases/announce-mode.ts"
+    },
+    {
+      "id": "dmwu-als-help",
+      "name": "DMWU Command Help",
+      "pattern": "^[#/]help(?:\\s+(.+))?$",
+      "isRegex": true,
+      "enabled": true,
+      "scriptFile": "src/aliases/help-commands.ts"
+    },
+    {
+      "id": "dmwu-als-chan-cast",
+      "name": "Channelling & Repeat Practice Cast",
+      "pattern": "^/(chan|cast)(?:\\s+(.*))?$",
+      "isRegex": true,
+      "enabled": true,
+      "scriptFile": "src/aliases/channel-cast.ts"
+    },
+    {
+      "id": "dmwu-als-date",
+      "name": "DartMUD IC Calendar Date",
+      "pattern": "^[#/]date(?:\\s+(.*))?$",
+      "isRegex": true,
+      "enabled": true,
+      "scriptFile": "src/aliases/game-date.ts"
+    },
+    {
+      "id": "dmwu-als-who",
+      "name": "Auto-Who Toggle",
+      "pattern": "^[#/]who(?:\\s+(.*))?$",
+      "isRegex": true,
+      "enabled": true,
+      "scriptFile": "src/aliases/who-toggle.ts"
+    },
+    {
+      "id": "dmwu-als-block-queue",
+      "name": "Interrupt-Safe Block & Command Queue",
+      "pattern": "^/(block|unblock|queue)(?:\\s+(.*))?$",
+      "isRegex": true,
+      "enabled": true,
+      "scriptFile": "src/aliases/block-queue.ts"
+    },
+    {
+      "id": "dmwu-als-repeat",
+      "name": "Repeat Command (#N cmd)",
+      "pattern": "^#(\\d+)\\s+(.+)$",
+      "isRegex": true,
+      "enabled": true,
+      "scriptFile": "src/aliases/repeat-command.ts"
+    },
+    {
+      "id": "dmwu-als-delay",
+      "name": "Delay Command (#Wsec cmd)",
+      "pattern": "^#[Ww](\\d+)\\s+(.+)$",
+      "isRegex": true,
+      "enabled": true,
+      "scriptFile": "src/aliases/delay-command.ts"
     }
   ],
-  "timers": [],
+  "timers": [
+    {
+      "id": "dmwu-tmr-delay-q",
+      "name": "Delayed Command Queue Tick",
+      "intervalSec": 1,
+      "enabled": true,
+      "scriptFile": "src/timers/delay-queue-tick.ts"
+    },
+    {
+      "id": "dmwu-tmr-practice-cast",
+      "name": "Repeat Practice Cast Tick",
+      "intervalSec": 5,
+      "enabled": true,
+      "scriptFile": "src/timers/practice-cast-tick.ts"
+    },
+    {
+      "id": "dmwu-tmr-who-poll",
+      "name": "Auto-Who 5-Minute Poll",
+      "intervalSec": 300,
+      "enabled": true,
+      "scriptFile": "src/timers/who-poll-tick.ts"
+    }
+  ],
   "keybinds": [
     {
       "id": "dmwu-kb-n",
@@ -204,8 +325,19 @@
   "variables": {
     "me": "{}",
     "imps": "0",
+    "session_imps": "0",
     "pet_imps": "0",
-    "_imp_counts": "{}",
-    "_imp_pet_counts": "{}"
+    "session_pet_imps": "0",
+    "_dm_chars": "{}",
+    "_dm_hud_dock": "float",
+    "_dm_hud_closed": "0",
+    "_dm_body_dock": "float",
+    "_dm_body_closed": "0",
+    "_dm_announce": "on",
+    "_dm_who_auto": "0",
+    "_dm_delay_q": "[]",
+    "_dm_chan": "{}",
+    "_dm_auto_blocked": "0",
+    "_dm_block_bypass": "[\"^ooc\\\\b\",\"^who\\\\b\",\"^score\\\\b\",\"^sc\\\\b\",\"^health\\\\b\",\"^time\\\\b\",\"^date\\\\b\",\"^help\\\\b\",\"^show\\\\b\",\"^skills\\\\b\",\"^finger\\\\b\",\"^idle\\\\b\"]"
   }
 }
