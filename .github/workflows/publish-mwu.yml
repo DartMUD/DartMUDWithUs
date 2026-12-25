@@ -1,8 +1,9 @@
 name: Publish to MUD With Us
 
 on:
-  release:
-    types: [published]
+  push:
+    tags:
+      - 'v*'
   workflow_dispatch:
     inputs:
       version:
@@ -10,20 +11,20 @@ on:
         required: false
         type: string
       release_notes:
-        description: 'Optional release notes shown in MWU update toast/modal (max 2000 chars)'
+        description: 'Optional release notes override (defaults to CHANGELOG.md section)'
         required: false
         type: string
       changelog_url:
-        description: 'Optional https:// changelog URL'
+        description: 'Optional https:// changelog URL override'
         required: false
         type: string
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   publish:
-    name: Build & Publish Package to MWU
+    name: Build, Release & Publish to MWU
     runs-on: ubuntu-latest
     environment: MUD With Us Community Packages
 
@@ -41,12 +42,59 @@ jobs:
           npm run build
           npm run verify
 
+      - name: Resolve version & extract release notes from CHANGELOG.md
+        id: meta
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_NOTES: ${{ inputs.release_notes }}
+          INPUT_CHANGELOG_URL: ${{ inputs.changelog_url }}
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            TAG="${{ github.ref_name }}"
+            VERSION="${TAG#v}"
+          elif [ -n "$INPUT_VERSION" ]; then
+            VERSION="${INPUT_VERSION#v}"
+            TAG="v${VERSION}"
+          else
+            VERSION="$(node -p "require('./manifest.json').version")"
+            TAG="v${VERSION}"
+          fi
+
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+          if [ -n "$INPUT_NOTES" ]; then
+            printf '%s\n' "$INPUT_NOTES" > /tmp/release-notes.md
+          else
+            node scripts/extract-changelog.mjs "$VERSION" --out /tmp/release-notes.md
+          fi
+
+          echo "=== Extracted Release Notes (${TAG}) ==="
+          cat /tmp/release-notes.md
+
+      - name: Create or update GitHub Release
+        id: gh_release
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "$TAG" --notes-file /tmp/release-notes.md
+            gh release upload "$TAG" dist/dartmud-with-us.json --clobber
+          else
+            gh release create "$TAG" dist/dartmud-with-us.json --title "$TAG" --notes-file /tmp/release-notes.md
+          fi
+          URL="$(gh release view "$TAG" --json url --jq .url)"
+          echo "url=${URL}" >> "$GITHUB_OUTPUT"
+
       - name: Prepare MWU publish payload
         env:
-          RELEASE_TAG: ${{ github.event_name == 'release' && github.event.release.tag_name || inputs.version }}
-          RELEASE_NOTES: ${{ github.event_name == 'release' && github.event.release.body || inputs.release_notes }}
-          CHANGELOG_URL: ${{ github.event_name == 'release' && github.event.release.html_url || inputs.changelog_url }}
-        run: node scripts/publish-payload.mjs
+          RELEASE_TAG: ${{ steps.meta.outputs.tag }}
+          CHANGELOG_URL: ${{ steps.gh_release.outputs.url || inputs.changelog_url || format('https://github.com/{0}/releases/tag/{1}', github.repository, steps.meta.outputs.tag) }}
+        run: |
+          RELEASE_NOTES="$(cat /tmp/release-notes.md)" \
+          node scripts/publish-payload.mjs
 
       - name: Publish to MUD With Us Community Packages
         env:
@@ -66,4 +114,4 @@ jobs:
             -H "Content-Type: application/json" \
             --data-binary @dist/mwu-publish-payload.json
           echo ""
-          echo "[OK] Published DartMUD With Us to MUD With Us."
+          echo "[OK] Published DartMUD With Us ${{ steps.meta.outputs.tag }} to MUD With Us."

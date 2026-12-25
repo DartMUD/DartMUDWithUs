@@ -77,13 +77,14 @@ npm run verify   # Verifies manifest and item counts
 
 To test locally in MWU, open **Packages → Import JSON** in `/play` and select `dist/dartmud-with-us.json`.
 
-### Automated Publishing via GitHub Releases
+### Automated Publishing via Git Tags
 
-Publishing a GitHub Release runs [`.github/workflows/publish-mwu.yml`](.github/workflows/publish-mwu.yml) in the **`MUD With Us Community Packages`** GitHub Environment:
+Pushing a version tag (`git tag v1.5.2 && git push github main --tags`) runs [`.github/workflows/publish-mwu.yml`](.github/workflows/publish-mwu.yml) in the **`MUD With Us Community Packages`** GitHub Environment with zero clicks and zero copy-pasting:
 
 1. Runs `npm run build && npm run verify`.
-2. Runs `scripts/publish-payload.mjs` to unwrap `dist/dartmud-with-us.json` and inject the release tag `version`, `releaseNotes`, and `changelogUrl`.
-3. `PUT`s the payload to `${{ vars.MWU_PUBLISH_URL }}` authenticated with `${{ secrets.MWU_PUBLISH_TOKEN }}`, broadcasting a live update toast to all active subscribers.
+2. Extracts the matching `## [<version>]` section from `CHANGELOG.md` via `scripts/extract-changelog.mjs`.
+3. Automatically creates (or updates) the GitHub Release `v<version>` with those notes and attaches `dist/dartmud-with-us.json`.
+4. Builds `dist/mwu-publish-payload.json` with the extracted `releaseNotes` and GitHub Release `changelogUrl`, then `PUT`s it to `${{ vars.MWU_PUBLISH_URL }}` using `${{ secrets.MWU_PUBLISH_TOKEN }}` — broadcasting a live update toast to all active subscribers.
 
 ---
 
